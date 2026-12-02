@@ -16,13 +16,26 @@ struct ElencoProdottiView: View {
     @State private var mostraNuovoProdotto = false
     @State private var prodottoInModifica: Prodotto?
     @State private var prodottoDaEliminare: Prodotto?
-
+    /// Le categorie chiuse (`CategorieChiuse`), ricordate sul dispositivo per questa dispensa.
+    @AppStorage private var testoChiuse: String
 
     init(dispensa: Dispensa) {
         self.dispensa = dispensa
         // L'elenco si apre con la vista predefinita, se c'è.
         _stato = State(initialValue: StatoProdotti.prodotti.conPredefinita(in: dispensa))
+        _testoChiuse = AppStorage(wrappedValue: "", CategorieChiuse.chiave(per: dispensa))
     }
+
+    private var chiuse: CategorieChiuse {
+        get { CategorieChiuse(testo: testoChiuse) }
+        nonmutating set { testoChiuse = newValue.testo }
+    }
+
+    /// Mentre si cerca o si filtra le categorie sono tutte aperte, così nessun risultato resta nascosto.
+    private var tutteAperte: Bool {
+        !stato.filtro.vuoto || !ricerca.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     var body: some View {
         // Ricerca e raggruppamento in Services/RicercaProdotti.swift, filtri in FiltriProdotti.swift,
         // ordine in OrdinamentoElenchi.swift.
@@ -32,18 +45,31 @@ struct ElencoProdottiView: View {
                 RigaFiltriAttivi(stato: $stato, dispensa: dispensa)
             }
             ForEach(gruppi) { gruppo in
+                let chiusa = !tutteAperte && chiuse.chiusa(gruppo.id)
                 Section {
-                    ForEach(gruppo.prodotti) { prodotto in
-                        riga(prodotto)
+                    if !chiusa {
+                        ForEach(gruppo.prodotti) { prodotto in
+                            riga(prodotto)
+                        }
                     }
                 } header: {
-                    intestazione(gruppo.categoria)
+                    intestazione(gruppo, chiusa: chiusa)
                 }
             }
         }
         .navigationTitle("Prodotti")
         .menuVista($stato, dispensa: dispensa) {
             FiltriProdottiView(dispensa: dispensa, filtro: $stato.filtro)
+        } altreVoci: {
+            if !tutteAperte, gruppi.count > 1 {
+                Button("Apri tutte le categorie", systemImage: "chevron.down.2") {
+                    withAnimation { chiuse.apriTutte() }
+                }
+                .disabled(chiuse.id.isEmpty)
+                Button("Chiudi tutte le categorie", systemImage: "chevron.up.2") {
+                    withAnimation { chiuse.chiudiTutte(gruppi.map(\.id)) }
+                }
+            }
         }
         .searchable(text: $ricerca, prompt: Text("Nome, marca, categoria, #etichetta o codice"))
         .overlay {
@@ -103,18 +129,49 @@ struct ElencoProdottiView: View {
     }
 
     /// Titolo della sezione: emoji e nome della categoria principale, o "Senza categoria".
+    /// Un tocco apre o chiude la sezione; chiusa, mostra quanti prodotti contiene.
+    /// Mentre si cerca o si filtra è solo un titolo (le sezioni sono tutte aperte).
     @ViewBuilder
-    private func intestazione(_ categoria: Categoria?) -> some View {
-        if let categoria {
-            HStack(spacing: 6) {
+    private func intestazione(_ gruppo: GruppoProdotti, chiusa: Bool) -> some View {
+        if tutteAperte {
+            titolo(gruppo.categoria)
+        } else {
+            Button {
+                withAnimation { chiuse.cambia(gruppo.id) }
+            } label: {
+                HStack(spacing: 6) {
+                    titolo(gruppo.categoria)
+                    if chiusa {
+                        Text("· \(gruppo.prodotti.count)")
+                            .monospacedDigit()
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .rotationEffect(.degrees(chiusa ? -90 : 0))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(chiusa ? Text("Chiusa, \(gruppo.prodotti.count) prodotti") : Text("Aperta"))
+            .accessibilityHint(chiusa ? Text("Mostra i prodotti") : Text("Nasconde i prodotti"))
+        }
+    }
+
+    private func titolo(_ categoria: Categoria?) -> some View {
+        HStack(spacing: 6) {
+            if let categoria {
                 if let emoji = categoria.iconaEffettiva {
                     Text(emoji)
                         .accessibilityHidden(true)
                 }
                 Text(categoria.nome)
+            } else {
+                Text("Senza categoria")
             }
-        } else {
-            Text("Senza categoria")
         }
     }
 

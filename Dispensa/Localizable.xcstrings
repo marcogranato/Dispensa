@@ -4,6 +4,9 @@
     "" : {
 
     },
+    "· %lld" : {
+
+    },
     "«%@» verrà tolta dai prodotti che la usano: %lld. I prodotti restano." : {
       "localizations" : {
         "it" : {
@@ -142,6 +145,9 @@
     "Anteprima" : {
 
     },
+    "Aperta" : {
+
+    },
     "Apre l'immagine grande" : {
 
     },
@@ -149,6 +155,9 @@
 
     },
     "Apri prodotto" : {
+
+    },
+    "Apri tutte le categorie" : {
 
     },
     "Arancione" : {
@@ -284,6 +293,12 @@
 
     },
     "Chilogrammi" : {
+
+    },
+    "Chiudi tutte le categorie" : {
+
+    },
+    "Chiusa, %lld prodotti" : {
 
     },
     "Codice" : {
@@ -725,10 +740,16 @@
     "Modifica struttura" : {
 
     },
+    "Mostra i prodotti" : {
+
+    },
     "Mostra tutto" : {
 
     },
     "Motivo" : {
+
+    },
+    "Nasconde i prodotti" : {
 
     },
     "Nessun articolo" : {

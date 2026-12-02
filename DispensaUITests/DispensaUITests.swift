@@ -131,6 +131,41 @@ final class DispensaUITests: XCTestCase {
         XCTAssertEqual(righe.count, 2)
     }
 
+    /// In Prodotti una categoria si chiude e si riapre dall'intestazione; cercando, è di nuovo aperta.
+    @MainActor
+    func testCategorieChiuse() throws {
+        let app = avviaConDispensa()
+        creaEApriStruttura(app)
+        app.buttons["Aggiungi articolo"].tap()
+        scrivi("Latte", nelCampoConEsempio: "Es. Latte, Biscotti", in: app)
+        app.buttons["Salva"].tap()
+
+        apri(scheda: "Prodotti", in: app)
+        let riga = app.cells.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Latte")).firstMatch
+        XCTAssertTrue(riga.waitForExistence(timeout: 5))
+        let intestazione = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Senza categoria")).firstMatch
+        XCTAssertTrue(intestazione.waitForExistence(timeout: 5), app.debugDescription)
+        intestazione.tap()
+        XCTAssertTrue(riga.waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(intestazione.label.contains("1"), intestazione.label)
+        allegaScreenshot(app)
+
+        // Cercando, la categoria si apre da sola.
+        let campoRicerca = app.searchFields.firstMatch
+        if !campoRicerca.waitForExistence(timeout: 2) {
+            app.collectionViews.firstMatch.swipeDown()
+        }
+        XCTAssertTrue(campoRicerca.waitForExistence(timeout: 5), app.debugDescription)
+        campoRicerca.tap()
+        campoRicerca.typeText("Lat")
+        XCTAssertTrue(riga.waitForExistence(timeout: 5), app.debugDescription)
+        campoRicerca.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        XCTAssertTrue(riga.waitForNonExistence(timeout: 5), app.debugDescription)
+
+        intestazione.tap()
+        XCTAssertTrue(riga.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
     /// Due articoli con lo stesso nome e marche diverse diventano due prodotti distinti.
     @MainActor
     func testProdottiDiMarcheDiverse() throws {

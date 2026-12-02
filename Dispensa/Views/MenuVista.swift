@@ -19,15 +19,28 @@ extension View {
         dispensa: Dispensa?,
         @ViewBuilder filtri: @escaping () -> Filtri
     ) -> some View {
-        modifier(ModificatoreVista(stato: stato, dispensa: dispensa, filtri: filtri))
+        modifier(ModificatoreVista(stato: stato, dispensa: dispensa, filtri: filtri, altreVoci: { EmptyView() }))
+    }
+
+    /// Come sopra, con altre voci dell'elenco (es. "Chiudi tutte le categorie") dopo filtri e ordinamento.
+    func menuVista<Filtro: FiltroSalvabile, Criterio: CriterioOrdinamento, Filtri: View, AltreVoci: View>(
+        _ stato: Binding<StatoElenco<Filtro, Criterio>>,
+        dispensa: Dispensa?,
+        @ViewBuilder filtri: @escaping () -> Filtri,
+        @ViewBuilder altreVoci: @escaping () -> AltreVoci
+    ) -> some View {
+        modifier(ModificatoreVista(stato: stato, dispensa: dispensa, filtri: filtri, altreVoci: altreVoci))
     }
 }
 
-private struct ModificatoreVista<Filtro: FiltroSalvabile, Criterio: CriterioOrdinamento, Filtri: View>: ViewModifier {
+private struct ModificatoreVista<
+    Filtro: FiltroSalvabile, Criterio: CriterioOrdinamento, Filtri: View, AltreVoci: View
+>: ViewModifier {
     @Environment(\.modelContext) private var modelContext
     @Binding var stato: StatoElenco<Filtro, Criterio>
     let dispensa: Dispensa?
     let filtri: () -> Filtri
+    let altreVoci: () -> AltreVoci
 
     @State private var mostraFiltri = false
     /// "Salva come vista…" scelto dal foglio dei filtri: il nome si chiede quando il foglio si è chiuso.
@@ -120,6 +133,7 @@ private struct ModificatoreVista<Filtro: FiltroSalvabile, Criterio: CriterioOrdi
                 if stato.puoRaggruppare {
                     Toggle("Raggruppa per prodotto", systemImage: "square.stack.3d.down.right", isOn: $stato.raggruppa)
                 }
+                altreVoci()
             }
             if let dispensa {
                 Section {
