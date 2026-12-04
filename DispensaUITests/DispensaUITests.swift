@@ -166,6 +166,25 @@ final class DispensaUITests: XCTestCase {
         XCTAssertTrue(riga.waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    /// Le Impostazioni si aprono dal menu della dispensa e ricordano i giorni di preavviso.
+    @MainActor
+    func testImpostazioni() throws {
+        let app = avviaConDispensa()
+        app.buttons["Dispensa: Casa"].tap()
+        app.buttons["Impostazioni…"].tap()
+        XCTAssertTrue(app.staticTexts["Dispensa «Casa»"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.switches["Avvisi di scadenza"].exists, app.debugDescription)
+        aumenta("In scadenza", di: 2, in: app)
+        let preavviso = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "5 giorni prima")).firstMatch
+        XCTAssertTrue(preavviso.waitForExistence(timeout: 5), app.debugDescription)
+        allegaScreenshot(app)
+        app.buttons["Fine"].tap()
+
+        app.buttons["Dispensa: Casa"].tap()
+        app.buttons["Impostazioni…"].tap()
+        XCTAssertTrue(preavviso.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
     /// Due articoli con lo stesso nome e marche diverse diventano due prodotti distinti.
     @MainActor
     func testProdottiDiMarcheDiverse() throws {

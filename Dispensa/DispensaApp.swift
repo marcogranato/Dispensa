@@ -31,5 +31,12 @@ struct DispensaApp: App {
             RootView()
         }
         .modelContainer(sharedModelContainer)
+#if os(macOS)
+        // La finestra Impostazioni del Mac (menu Dispensa ▸ Impostazioni…, ⌘,).
+        Settings {
+            ImpostazioniView()
+                .modelContainer(sharedModelContainer)
+        }
+#endif
     }
 }

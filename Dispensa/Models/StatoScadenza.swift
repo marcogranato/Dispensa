@@ -14,9 +14,10 @@ enum StatoScadenza: String, Hashable, CaseIterable, Identifiable {
     case valido
     case senzaScadenza
 
-    /// Giorni di preavviso per considerare un articolo "in scadenza".
-    /// Diventerà un'impostazione con le notifiche (fase 6).
-    static let giorniPreavviso = 3
+    /// Giorni di preavviso di una dispensa nuova (si cambiano nelle Impostazioni, `Dispensa.giorniPreavviso`).
+    static let preavvisoPredefinito = 3
+    /// I valori ammessi per i giorni di preavviso.
+    static let intervalloPreavviso = 0...30
 
     var id: Self { self }
 
@@ -41,8 +42,14 @@ enum StatoScadenza: String, Hashable, CaseIterable, Identifiable {
 }
 
 extension Articolo {
+    /// I giorni di preavviso della dispensa dell'articolo.
+    var giorniPreavviso: Int {
+        (dispensa ?? struttura?.dispensa)?.giorniPreavviso ?? StatoScadenza.preavvisoPredefinito
+    }
+
     /// Confronta solo i giorni, non le ore: un articolo che scade oggi è in scadenza, non scaduto.
-    func statoScadenza(oggi: Date = .now, calendario: Calendar = .current) -> StatoScadenza {
+    /// `preavviso`: i giorni per essere "in scadenza"; se manca, quelli della dispensa.
+    func statoScadenza(oggi: Date = .now, calendario: Calendar = .current, preavviso: Int? = nil) -> StatoScadenza {
         guard let dataScadenza else { return .senzaScadenza }
         let giorni = calendario.dateComponents(
             [.day],
@@ -50,7 +57,7 @@ extension Articolo {
             to: calendario.startOfDay(for: dataScadenza)
         ).day ?? 0
         if giorni < 0 { return .scaduto }
-        if giorni <= StatoScadenza.giorniPreavviso { return .inScadenza }
+        if giorni <= (preavviso ?? giorniPreavviso) { return .inScadenza }
         return .valido
     }
 }

@@ -15,6 +15,8 @@ final class Dispensa {
     var dataCreazione: Date = Date.now
     /// Se `false`, gli articoli consumati o buttati vengono eliminati invece di andare nello storico.
     var storicoAbilitato: Bool = true
+    /// Un articolo è "in scadenza" quando mancano questi giorni o meno (impostazione della dispensa).
+    var giorniPreavviso: Int = 3
 
     @Relationship(deleteRule: .cascade, inverse: \Ubicazione.dispensa)
     var ubicazioni: [Ubicazione]? = []

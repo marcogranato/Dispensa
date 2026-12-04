@@ -76,6 +76,9 @@
         }
       }
     },
+    "%lld giorni prima" : {
+
+    },
     "%lld parti" : {
 
     },
@@ -83,6 +86,9 @@
 
     },
     "×%lld" : {
+
+    },
+    "1 giorno prima" : {
 
     },
     "A → Z" : {
@@ -154,6 +160,9 @@
     "Apri Impostazioni" : {
 
     },
+    "Apri le impostazioni di sistema" : {
+
+    },
     "Apri prodotto" : {
 
     },
@@ -209,6 +218,12 @@
 
     },
     "Avariato" : {
+
+    },
+    "Avvisi" : {
+
+    },
+    "Avvisi di scadenza" : {
 
     },
     "Azioni per %@" : {
@@ -427,6 +442,9 @@
     "Dispensa" : {
 
     },
+    "Dispensa «%@»" : {
+
+    },
     "Dispensa e condimenti" : {
 
     },
@@ -583,6 +601,9 @@
     "Gli articoli di tutte le strutture compariranno qui." : {
 
     },
+    "Gli avvisi di Dispensa sono disattivati nelle impostazioni di sistema." : {
+
+    },
     "Grammi" : {
 
     },
@@ -630,6 +651,12 @@
 
     },
     "Imposta come predefinita" : {
+
+    },
+    "Impostazioni" : {
+
+    },
+    "Impostazioni…" : {
 
     },
     "In dispensa" : {
@@ -876,6 +903,9 @@
 
     },
     "Operazione non riuscita" : {
+
+    },
+    "Ora dell'avviso" : {
 
     },
     "Ordina" : {
@@ -1131,6 +1161,9 @@
     "Senza ubicazione" : {
 
     },
+    "Solo il giorno stesso" : {
+
+    },
     "Sottocategorie eliminate insieme: %lld. Prodotti che passeranno a «%@»: %lld." : {
       "localizations" : {
         "it" : {
@@ -1230,6 +1263,12 @@
 
     },
     "Ubicazioni" : {
+
+    },
+    "Un articolo è in scadenza (arancione) quando mancano questi giorni o meno. Vale per tutta la dispensa." : {
+
+    },
+    "Un riepilogo al giorno, all'ora scelta, quando degli articoli entrano in scadenza o scadono. Vale per questo dispositivo." : {
 
     },
     "Una categoria comprende le sue sottocategorie." : {

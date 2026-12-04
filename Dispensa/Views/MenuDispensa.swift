@@ -15,6 +15,8 @@ struct MenuDispensa: View {
     let nuova: () -> Void
     let modifica: () -> Void
     let elimina: () -> Void
+    /// Apre le Impostazioni (su iPhone e iPad; sul Mac c'è la finestra Impostazioni del sistema).
+    let impostazioni: () -> Void
 
     var body: some View {
         Menu {
@@ -37,6 +39,16 @@ struct MenuDispensa: View {
             Button("Nuova dispensa…", systemImage: "plus", action: nuova)
             Button("Modifica «\(corrente.nome)»…", systemImage: "pencil", action: modifica)
             Button("Elimina «\(corrente.nome)»…", systemImage: "trash", role: .destructive, action: elimina)
+
+            Section {
+#if os(macOS)
+                SettingsLink {
+                    Label("Impostazioni…", systemImage: "gear")
+                }
+#else
+                Button("Impostazioni…", systemImage: "gear", action: impostazioni)
+#endif
+            }
         } label: {
             HStack(spacing: 4) {
                 Text(corrente.nome)

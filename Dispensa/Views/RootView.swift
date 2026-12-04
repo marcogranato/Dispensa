@@ -20,6 +20,7 @@ struct RootView: View {
     @State private var mostraNuovaDispensa = false
     @State private var dispensaInModifica: Dispensa?
     @State private var dispensaDaEliminare: Dispensa?
+    @State private var mostraImpostazioni = false
 
     enum Scheda: Hashable, CaseIterable {
         case strutture, articoli, prodotti, storico
@@ -66,6 +67,9 @@ struct RootView: View {
         }
         .sheet(item: $dispensaInModifica) { dispensa in
             DispensaFormView(dispensa: dispensa)
+        }
+        .sheet(isPresented: $mostraImpostazioni) {
+            ImpostazioniView()
         }
         .confirmationDialog(
             "Eliminare la dispensa?",
@@ -136,7 +140,8 @@ struct RootView: View {
                 scegli: { idDispensaCorrente = $0.id.uuidString },
                 nuova: { mostraNuovaDispensa = true },
                 modifica: { dispensaInModifica = dispensa },
-                elimina: { dispensaDaEliminare = dispensa }
+                elimina: { dispensaDaEliminare = dispensa },
+                impostazioni: { mostraImpostazioni = true }
             )
         }
     }
