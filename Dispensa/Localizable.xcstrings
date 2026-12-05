@@ -33,6 +33,19 @@
         }
       }
     },
+    "%@: %lld articoli in scadenza" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$lld articoli in scadenza"
+          }
+        }
+      }
+    },
+    "%@: 1 articolo in scadenza" : {
+
+    },
     "%lld %@" : {
       "localizations" : {
         "it" : {
@@ -140,6 +153,9 @@
 
     },
     "Altre informazioni" : {
+
+    },
+    "altri %lld" : {
 
     },
     "Altro" : {
@@ -452,6 +468,9 @@
 
     },
     "Dolci e snack" : {
+
+    },
+    "Domani: %@." : {
 
     },
     "Elimina" : {
@@ -1086,7 +1105,13 @@
     "Scade il %@" : {
 
     },
+    "Scade oggi: %@." : {
+
+    },
     "Scadenza" : {
+
+    },
+    "Scadono oggi: %@." : {
 
     },
     "Scaduti" : {
@@ -1252,6 +1277,16 @@
     },
     "Togli predefinita" : {
 
+    },
+    "Tra %lld giorni: %@." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tra %1$lld giorni: %2$@."
+          }
+        }
+      }
     },
     "Trova dal codice" : {
 

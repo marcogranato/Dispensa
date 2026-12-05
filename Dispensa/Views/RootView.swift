@@ -11,6 +11,7 @@ import SwiftData
 /// La dispensa si cambia dal menu nel titolo (`MenuDispensa`).
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Dispensa.nome) private var dispense: [Dispensa]
 
     /// Identificativo della dispensa aperta, ricordato tra un avvio e l'altro.
@@ -70,6 +71,12 @@ struct RootView: View {
         }
         .sheet(isPresented: $mostraImpostazioni) {
             ImpostazioniView()
+        }
+        // Gli avvisi di scadenza si ricalcolano aprendo l'app e lasciandola, così seguono sempre i dati.
+        .onChange(of: scenePhase, initial: true) { _, fase in
+            if fase != .inactive {
+                Task { await AvvisiScadenza.programma(dispense: dispense) }
+            }
         }
         .confirmationDialog(
             "Eliminare la dispensa?",

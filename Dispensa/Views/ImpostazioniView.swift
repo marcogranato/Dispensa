@@ -60,6 +60,10 @@ struct ImpostazioniView: View {
                 Task { permesso = await ImpostazioniAvvisi.permesso() }
             }
         }
+        // Cambiando un'impostazione gli avvisi programmati si rifanno subito.
+        .onChange(of: avvisiAttivi) { riprogramma() }
+        .onChange(of: oraAvvisi) { riprogramma() }
+        .onChange(of: dispensa?.giorniPreavviso) { riprogramma() }
     }
 
     private var sezioneAvvisi: some View {
@@ -87,6 +91,10 @@ struct ImpostazioniView: View {
         } footer: {
             Text("Un riepilogo al giorno, all'ora scelta, quando degli articoli entrano in scadenza o scadono. Vale per questo dispositivo.")
         }
+    }
+
+    private func riprogramma() {
+        Task { await AvvisiScadenza.programma(dispense: dispense) }
     }
 
     /// Accendendo gli avvisi si chiede il permesso; se il sistema lo nega restano spenti.
